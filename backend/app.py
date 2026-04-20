@@ -180,5 +180,25 @@ def upload_data():
         return jsonify({"error": str(error)}), 400
 
 
+@app.route("/simulate-broken", methods=["POST"])
+def simulate_broken_data():
+    broken_payload = '{"lat": 28.70, "lon":'
+    predicted = repair_observation(broken_payload, observations)
+    predicted["id"] = max((item["id"] for item in observations), default=0) + 1
+    predicted["type"] = "PREDICTED"
+    predicted["info"] = "Estimated output generated from simulated broken telemetry"
+    observations.append(predicted)
+
+    return (
+        jsonify(
+            {
+                "message": "Broken data simulated and predicted point added",
+                "predicted": predicted,
+            }
+        ),
+        201,
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)

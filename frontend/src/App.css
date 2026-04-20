@@ -1,3 +1,39 @@
+.app-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(55, 95, 170, 0.28) 0%, transparent 35%),
+    radial-gradient(circle at 86% 16%, rgba(19, 50, 112, 0.24) 0%, transparent 30%),
+    linear-gradient(145deg, #050816, #0c1730);
+}
+
+.top-header {
+  background: #0d1117;
+  border-bottom: 1px solid rgba(88, 166, 255, 0.2);
+  padding: 12px 20px 10px;
+}
+
+.top-header h1 {
+  margin: 0;
+  color: #58a6ff;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
+.top-header-stats {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: #eef4ff;
+  font-size: 0.92rem;
+}
+
+.top-header-flow {
+  margin: 8px 0 0;
+  color: #9cb0d8;
+  font-size: 0.84rem;
+}
+
 .app-shell {
   --bg-start: #050816;
   --bg-end: #0c1730;
@@ -11,12 +47,8 @@
   --accent-strong: #cedcff;
 
   display: flex;
-  min-height: 100vh;
+  min-height: calc(100vh - 92px);
   color: var(--text);
-  background:
-    radial-gradient(circle at 14% 18%, rgba(55, 95, 170, 0.28) 0%, transparent 35%),
-    radial-gradient(circle at 86% 16%, rgba(19, 50, 112, 0.24) 0%, transparent 30%),
-    linear-gradient(145deg, var(--bg-start), var(--bg-end));
   font-family: "Bahnschrift", "Segoe UI Variable Display", "Trebuchet MS", sans-serif;
 }
 
@@ -509,8 +541,17 @@
 }
 
 @media (max-width: 900px) {
+  .top-header {
+    padding: 12px 14px 10px;
+  }
+
+  .top-header h1 {
+    font-size: 1.1rem;
+  }
+
   .app-shell {
     flex-direction: column;
+    min-height: calc(100vh - 122px);
   }
 
   .sidebar {

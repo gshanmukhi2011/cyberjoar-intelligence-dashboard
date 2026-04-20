@@ -1,60 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
-import L from "leaflet";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import "leaflet-defaulticon-compatibility";
-import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import './App.css';
 
 const typeColorMap = {
-  OSINT: "blue",
-  HUMINT: "red",
-  IMINT: "green",
-  PREDICTED: "gold",
-  RECOVERED: "violet",
-};
-
-const markerIcons = {
-  blue: new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }),
-  red: new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }),
-  green: new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }),
-  gold: new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-gold.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }),
-  violet: new L.Icon({
-    iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-violet.png",
-    shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }),
+  OSINT: "#2f80ed",
+  HUMINT: "#2bb673",
+  IMINT: "#d64545",
+  PREDICTED: "#e0a027",
+  RECOVERED: "#8f58e8",
 };
 
 const fetchDashboardPayload = async (apiBaseUrl) => {
@@ -82,31 +36,41 @@ function App() {
   const [clusterMode, setClusterMode] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
   const [demoTick, setDemoTick] = useState(0);
+  const [lastUpdated, setLastUpdated] = useState("");
 
   const apiBaseUrl = process.env.REACT_APP_API_BASE_URL || "http://127.0.0.1:5000";
 
-  useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        const { rows, summary: summaryPayload } = await fetchDashboardPayload(apiBaseUrl);
+  const loadDashboardData = useCallback(async () => {
+    try {
+      const { rows, summary: summaryPayload } = await fetchDashboardPayload(apiBaseUrl);
 
-        setData(rows);
-        setSummary(summaryPayload);
-        setSelectedTypes((current) => {
-          if (current.length > 0) {
-            return current;
-          }
+      setData(rows);
+      setSummary(summaryPayload);
+      setLastUpdated(new Date().toLocaleTimeString());
+      setSelectedTypes((current) => {
+        if (current.length > 0) {
+          return current;
+        }
 
-          return [...new Set(rows.map((item) => item.type))];
-        });
-      } catch (error) {
-        setData([]);
-        setSummary(null);
-      }
-    };
-
-    loadDashboardData();
+        return [...new Set(rows.map((item) => item.type))];
+      });
+    } catch (error) {
+      setData([]);
+      setSummary(null);
+    }
   }, [apiBaseUrl]);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      loadDashboardData();
+    }, 5000);
+
+    return () => clearInterval(intervalId);
+  }, [loadDashboardData]);
 
   useEffect(() => {
     if (!demoMode) {
@@ -250,9 +214,7 @@ function App() {
       }
 
       setUploadMessage(`${payload.message} (${payload.added} records)`);
-      const refreshed = await fetchDashboardPayload(apiBaseUrl);
-      setData(refreshed.rows);
-      setSummary(refreshed.summary);
+      await loadDashboardData();
       event.target.value = "";
     } catch (error) {
       setUploadMessage(error.message);
@@ -275,8 +237,37 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
+  const simulateBrokenData = async () => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/simulate-broken`, {
+        method: "POST",
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload.error || "Simulation failed");
+      }
+
+      setUploadMessage(payload.message || "Broken data simulated successfully.");
+      await loadDashboardData();
+    } catch (error) {
+      setUploadMessage(error.message);
+    }
+  };
+
   return (
-    <div className="app-shell">
+    <div className="app-root">
+      <header className="top-header">
+        <h1>Intelligence Fusion Dashboard</h1>
+        <div className="top-header-stats">
+          <span>Total: {summary?.total ?? data.length}</span>
+          <span>Predicted: {predictedCount}</span>
+          <span>Last Updated: {lastUpdated || "-"}</span>
+        </div>
+        <p className="top-header-flow">Upload intelligence -&gt; Visualize -&gt; Predict missing data -&gt; Analyze insights</p>
+      </header>
+
+      <div className="app-shell">
       <aside className="sidebar">
         <div className="hero-copy">
           <span className="eyebrow">Intel fusion dashboard</span>
@@ -363,6 +354,9 @@ function App() {
           </button>
 
           <div className="action-row">
+            <button type="button" className="reset-button" onClick={simulateBrokenData}>
+              Simulate Broken Data
+            </button>
             <button type="button" className="reset-button" onClick={toggleDemoMode}>
               {demoMode ? "Stop demo movement" : "Start demo movement"}
             </button>
@@ -466,14 +460,19 @@ function App() {
                 </CircleMarker>
               );
             }) : filteredData.map((item) => {
-            const color = typeColorMap[item.type] || "blue";
-            const icon = markerIcons[color] || markerIcons.blue;
+            const color = typeColorMap[item.type] || "#2f80ed";
 
             return (
-                <Marker
+                <CircleMarker
                   key={item.id}
-                  position={[item.lat, item.lon]}
-                  icon={icon}
+                  center={[item.lat, item.lon]}
+                  radius={10}
+                  pathOptions={{
+                    color,
+                    fillColor: color,
+                    fillOpacity: 0.8,
+                    weight: 2,
+                  }}
                   eventHandlers={{
                     mouseover: () => setHoveredItem(item),
                     mouseout: () => setHoveredItem(null),
@@ -491,12 +490,13 @@ function App() {
                       Lat: {item.lat}, Lon: {item.lon}
                     </small>
                   </Popup>
-                </Marker>
+                </CircleMarker>
               );
             })}
           </MapContainer>
         </div>
       </main>
+      </div>
     </div>
   );
 }
