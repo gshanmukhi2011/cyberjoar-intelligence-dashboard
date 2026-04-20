@@ -1,10 +1,22 @@
 import json
+import os
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
+
+default_origins = [
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:3002",
+    "https://cyberjoar-intelligence-dashboard.vercel.app",
+    "https://cyberjoar-intelligence-dashboard-1fqxtgnkq.vercel.app",
+]
+origins_env = os.environ.get("ALLOWED_ORIGINS", "")
+allowed_origins = [origin.strip() for origin in origins_env.split(",") if origin.strip()] or default_origins
+
+CORS(app, resources={r"/*": {"origins": allowed_origins}})
 
 observations = [
     {
