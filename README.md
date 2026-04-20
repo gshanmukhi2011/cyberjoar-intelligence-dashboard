@@ -55,11 +55,6 @@ cd backend
 python app.py
 ```
 
-Alternative launcher from project root:
-```bash
-python app.py
-```
-
 ### Frontend
 ```bash
 cd frontend
