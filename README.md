@@ -42,6 +42,26 @@ This is critical in real-world intelligence and low-bandwidth environments where
 - Configure the frontend API base URL with `REACT_APP_API_BASE_URL`
 - Add your live links to the submission email once deployed
 
+### Render Setup (Backend)
+1. Log in to Render with the same GitHub account that owns the repository.
+2. Click New -> Blueprint and select this repository.
+3. Render will detect `render.yaml` and auto-fill:
+	- Root directory: backend
+	- Start command: python app.py
+4. Deploy and copy the backend URL (example: https://your-backend.onrender.com).
+
+### If Repo Is Not Visible In Render
+- Confirm the repository is under the same GitHub account connected to Render.
+- If private, grant Render access to that repository in GitHub App settings.
+- Try searching with the exact repo name: cyberjoar-intelligence-dashboard.
+- As a fallback, make the repository public temporarily and refresh the Render repo picker.
+
+### Wire Frontend To Deployed Backend
+1. In Vercel project settings, add environment variable:
+	- Name: REACT_APP_API_BASE_URL
+	- Value: your Render backend URL (without trailing slash)
+2. Redeploy frontend (or trigger a new commit).
+
 ## Tech Stack
 - Frontend: React + Leaflet
 - Backend: Flask (Python)
