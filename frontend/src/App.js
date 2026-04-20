@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import './App.css';
@@ -258,11 +258,13 @@ function App() {
   return (
     <div className="app-root">
       <header className="top-header">
+        <div className="top-header-kicker">LIVE OPERATIONS CENTER</div>
         <h1>Intelligence Fusion Dashboard</h1>
         <div className="top-header-stats">
           <span>Total: {summary?.total ?? data.length}</span>
           <span>Predicted: {predictedCount}</span>
           <span>Last Updated: {lastUpdated || "-"}</span>
+          <span>Mode: {demoMode ? "Demo" : "Live"}</span>
         </div>
         <p className="top-header-flow">Upload intelligence -&gt; Visualize -&gt; Predict missing data -&gt; Analyze insights</p>
       </header>
@@ -463,6 +465,21 @@ function App() {
             const color = typeColorMap[item.type] || "#2f80ed";
 
             return (
+              <Fragment key={`marker-${item.id}`}>
+                {item.type === "PREDICTED" && (
+                  <CircleMarker
+                    key={`${item.id}-aura`}
+                    center={[item.lat, item.lon]}
+                    radius={18}
+                    className="predicted-aura"
+                    pathOptions={{
+                      color,
+                      fillColor: color,
+                      fillOpacity: 0.12,
+                      weight: 1,
+                    }}
+                  />
+                )}
                 <CircleMarker
                   key={item.id}
                   center={[item.lat, item.lon]}
@@ -470,7 +487,7 @@ function App() {
                   pathOptions={{
                     color,
                     fillColor: color,
-                    fillOpacity: 0.8,
+                    fillOpacity: 0.95,
                     weight: 2,
                   }}
                   eventHandlers={{
@@ -479,10 +496,10 @@ function App() {
                     click: () => setPinnedItem(item),
                   }}
                 >
-                <Popup className="intel-popup">
+                  <Popup className="intel-popup">
                     <div className="popup-type">{item.type}</div>
                     <h3>{item.info}</h3>
-                  {item.type === "PREDICTED" && <span className="predicted-label">Estimated (Not Verified)</span>}
+                    {item.type === "PREDICTED" && <span className="predicted-label">Estimated (Not Verified)</span>}
                     {item.image && <img src={item.image} alt="intel reference" className="popup-image" />}
                     <p>Method: {item.method}</p>
                     <p>Confidence: {Math.round((item.confidence || 0) * 100)}%</p>
@@ -491,7 +508,8 @@ function App() {
                     </small>
                   </Popup>
                 </CircleMarker>
-              );
+              </Fragment>
+            );
             })}
           </MapContainer>
         </div>

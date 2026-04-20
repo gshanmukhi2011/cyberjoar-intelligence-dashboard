@@ -31,6 +31,17 @@ The system estimates missing data using previous movement:
 4. Prediction engine reconstructs likely coordinates.
 5. Analysts inspect points using filters, hover details, and summaries.
 
+## Why This Matters
+This system improves situational awareness by ensuring that even in cases of fragmented or incomplete data, the dashboard continues to provide estimated insights instead of failing completely.
+
+This is critical in real-world intelligence and low-bandwidth environments where data loss is common.
+
+## Deployment
+- Frontend: deploy the `frontend/` folder to Vercel or Netlify
+- Backend: deploy the Flask API to Render or Railway
+- Configure the frontend API base URL with `REACT_APP_API_BASE_URL`
+- Add your live links to the submission email once deployed
+
 ## Tech Stack
 - Frontend: React + Leaflet
 - Backend: Flask (Python)
