@@ -1,5 +1,4 @@
 import json
-from statistics import mean
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -67,39 +66,33 @@ def normalize_record(record, fallback_id):
 
 def trend_predict(records):
     ordered = sorted(records, key=lambda item: item["id"])
-    recent = ordered[-4:]
 
-    if len(recent) == 1:
-        anchor = recent[0]
+    if len(ordered) < 2:
+        anchor = ordered[-1]
         return {
             "id": anchor["id"] + 1,
             "type": "PREDICTED",
             "lat": round(anchor["lat"] + 0.004, 5),
             "lon": round(anchor["lon"] + 0.004, 5),
-            "info": "Single-point projection from anchor observation",
-            "method": "trend_extrapolation",
+            "info": "Estimated from last known position",
+            "method": "single_point_projection",
             "confidence": 0.58,
         }
 
-    deltas = []
-    for previous, current in zip(recent, recent[1:]):
-        deltas.append((current["lat"] - previous["lat"], current["lon"] - previous["lon"]))
-
-    weights = list(range(1, len(deltas) + 1))
-    weighted_lat = sum(delta_lat * weight for (delta_lat, _), weight in zip(deltas, weights)) / sum(weights)
-    weighted_lon = sum(delta_lon * weight for (_, delta_lon), weight in zip(deltas, weights)) / sum(weights)
-
-    spread = mean(abs(delta_lat) + abs(delta_lon) for delta_lat, delta_lon in deltas)
-    confidence = max(0.52, min(0.97, 1.0 - spread * 40))
-    anchor = recent[-1]
+    previous = ordered[-2]
+    anchor = ordered[-1]
+    lat_diff = anchor["lat"] - previous["lat"]
+    lon_diff = anchor["lon"] - previous["lon"]
+    movement = abs(lat_diff) + abs(lon_diff)
+    confidence = max(0.55, min(0.92, 0.9 - movement * 8))
 
     return {
         "id": anchor["id"] + 1,
         "type": "PREDICTED",
-        "lat": round(anchor["lat"] + weighted_lat, 5),
-        "lon": round(anchor["lon"] + weighted_lon, 5),
-        "info": f"Trend projection from {len(recent)} recent observations",
-        "method": "trend_extrapolation",
+        "lat": round(anchor["lat"] + lat_diff, 5),
+        "lon": round(anchor["lon"] + lon_diff, 5),
+        "info": "Predicted based on previous movement",
+        "method": "directional_extrapolation",
         "confidence": round(confidence, 2),
     }
 
@@ -110,7 +103,7 @@ def repair_observation(broken, reference_records):
         return normalize_record(parsed, len(reference_records) + 1)
     except (ValueError, TypeError, KeyError, json.JSONDecodeError):
         predicted = trend_predict(reference_records)
-        predicted["info"] = "Recovered via trend projection from nearby signals"
+        predicted["info"] = "Recovered with directional estimate from prior movement"
         return predicted
 
 

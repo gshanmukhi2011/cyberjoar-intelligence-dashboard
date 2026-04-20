@@ -285,6 +285,9 @@ function App() {
             Live map, filterable signals, hover previews, and trend-based prediction from the
             backend API.
           </p>
+          <p className="flow-line">
+            Step 1: Upload Data -&gt; Step 2: View on Map -&gt; Step 3: Predicted points auto-generated
+          </p>
           <div className="top-summary">
             <span>Total Points: {summary?.total ?? data.length}</span>
             <span>Predicted: {predictedCount}</span>
@@ -313,7 +316,7 @@ function App() {
 
         <div className="filter-panel">
           <label className="upload-field">
-            <span>Upload JSON feed</span>
+            <span>Upload Intelligence Data (JSON)</span>
             <input type="file" accept=".json,application/json" onChange={handleUpload} />
           </label>
 
@@ -420,6 +423,9 @@ function App() {
 
       <main className="map-panel">
         <div className="map-frame">
+          <div className="mission-bar">
+            Intelligence Dashboard | Total Points: {summary?.total ?? data.length} | Predicted: {predictedCount}
+          </div>
           <div className="map-caption">
             <span>Live signal map</span>
             <strong>Total: {summary?.total ?? data.length} | Predicted: {predictedCount}</strong>
@@ -477,7 +483,7 @@ function App() {
                 <Popup className="intel-popup">
                     <div className="popup-type">{item.type}</div>
                     <h3>{item.info}</h3>
-                    {item.type === "PREDICTED" && <span className="predicted-label">Estimated Data</span>}
+                  {item.type === "PREDICTED" && <span className="predicted-label">Estimated (Not Verified)</span>}
                     {item.image && <img src={item.image} alt="intel reference" className="popup-image" />}
                     <p>Method: {item.method}</p>
                     <p>Confidence: {Math.round((item.confidence || 0) * 100)}%</p>

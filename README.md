@@ -1,29 +1,66 @@
-# CyberJoar Intelligence Map
+# Intelligence Fusion Dashboard with Predictive Telemetry
 
-Full-stack React + Flask dashboard for visualizing intelligence records on a live map.
+## Overview
+This project is a full-stack intelligence dashboard that integrates multiple data sources and visualizes them on a geospatial map. It also implements predictive reconstruction to handle incomplete or fragmented telemetry data.
 
-## Structure
+## Problem Solved
+This project solves:
+1. Multi-source intelligence visualization
+2. Predictive reconstruction of fragmented telemetry
 
-- `backend/` Flask API and prediction logic
-- `frontend/` React map interface
-- `app.py` convenience launcher for local backend runs
+## Features
+- Multi-source data ingestion (OSINT, HUMINT, IMINT)
+- Interactive map-based visualization with hover popups
+- File upload support for JSON intelligence feeds
+- Filtering by type and searchable metadata
+- Predictive reconstruction of broken data
+- Visual distinction between verified and predicted data
+- IMINT popup image support
 
-## Run locally
+## Prediction Logic
+The system estimates missing data using previous movement:
+- Uses the last two known coordinates
+- Calculates direction and displacement
+- Extrapolates the next likely coordinate
+- Marks generated points as PREDICTED with confidence
 
-Backend:
+## How It Works
+1. Data is ingested via API and file upload.
+2. Records are displayed as geospatial markers.
+3. Broken data is detected automatically.
+4. Prediction engine reconstructs likely coordinates.
+5. Analysts inspect points using filters, hover details, and summaries.
 
+## Tech Stack
+- Frontend: React + Leaflet
+- Backend: Flask (Python)
+- Data Handling: JSON
+
+## How to Run
+
+### Backend
+```bash
+cd backend
+python app.py
+```
+
+Alternative launcher from project root:
 ```bash
 python app.py
 ```
 
-Frontend:
-
+### Frontend
 ```bash
 cd frontend
 npm start
 ```
 
-## API
+## API Endpoints
+- GET /data returns all intelligence records
+- GET /summary returns total and predicted counts
+- POST /upload accepts JSON intelligence files
 
-- `GET /data` returns all observations, including the trend-predicted record
-- `GET /summary` returns quick totals for the dashboard
+## Future Improvements
+- Kalman filter-based prediction
+- Real-time data streaming
+- Advanced analytics and trend heatmaps

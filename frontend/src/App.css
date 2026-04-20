@@ -56,6 +56,13 @@
   line-height: 1.55;
 }
 
+.flow-line {
+  margin: 0 0 12px;
+  color: #bfd3ff;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .top-summary {
   display: flex;
   flex-wrap: wrap;
@@ -330,10 +337,21 @@
   padding: 14px;
 }
 
+.mission-bar {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(153, 188, 255, 0.24);
+  background: rgba(7, 13, 27, 0.9);
+  color: #eef4ff;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .map-caption {
   position: absolute;
   z-index: 401;
-  top: 22px;
+  top: 74px;
   left: 22px;
   display: flex;
   align-items: center;
@@ -367,7 +385,7 @@
 .map-legend {
   position: absolute;
   z-index: 401;
-  top: 22px;
+  top: 74px;
   right: 22px;
   width: 170px;
   padding: 12px;
@@ -510,12 +528,16 @@
   }
 
   .map-frame {
-    padding-top: 56px;
+    padding-top: 8px;
   }
 
   .map-legend {
-    top: 74px;
+    top: 126px;
     right: 22px;
+  }
+
+  .map-caption {
+    top: 126px;
   }
 
   .map-view {
